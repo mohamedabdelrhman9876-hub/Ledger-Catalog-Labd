@@ -1,17 +1,17 @@
 :root {
-  --paper: #f4efe6;
-  --ink: #1c1712;
-  --muted: #6d6458;
-  --line: #e6dccb;
-  --card: #fffdf8;
-  --green: #1b5e45;
-  --green-ink: #f3faf6;
-  --stage: #1c1712;
+  --paper: #F5F2EB;
+  --ink: #1F1E1C;
+  --muted: #6B675E;
+  --line: #E5E0D5;
+  --card: #FDFCF9;
+  --green: #185C43;
+  --green-ink: #FFFFFF;
+  --stage: #1B1917;
+
   color: var(--ink);
   background: var(--paper);
-  font-family: "Figtree", "Segoe UI", sans-serif;
+  font-family: "Outfit", sans-serif;
 }
-
 * { box-sizing: border-box; }
 
 body {
@@ -24,8 +24,11 @@ body {
 
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-h1, h2, .brand { font-family: "Newsreader", Georgia, serif; font-weight: 600; letter-spacing: -0.03em; }
-
+h1, h2, .brand {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
 .shell { min-height: 100vh; }
 
 .masthead {
@@ -79,6 +82,31 @@ h1, h2, .brand { font-family: "Newsreader", Georgia, serif; font-weight: 600; le
 }
 
 .live-head { justify-content: space-between; align-items: center; gap: 16px; }
+.genre-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  margin-bottom: 18px;
+}
+
+.genre-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f3ecdf;
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.genre-chip strong {
+  color: var(--green);
+  font-weight: 700;
+}
 .toolbar { gap: 12px; }
 .toolbar .quiet { margin: 0; font-size: 13px; }
 
