@@ -3,6 +3,7 @@ import { AppShell } from "./components/AppShell";
 import { CatalogTable } from "./components/CatalogTable";
 import { CatalogToolbar } from "./components/CatalogToolbar";
 import { CategoryStats } from "./components/CategoryStats";
+import { ChatSection } from "./components/ChatSection";
 import { EditDialog } from "./components/EditDialog";
 import { ErrorNote } from "./components/ErrorNote";
 import { MovieDetail } from "./components/MovieDetail";
@@ -101,6 +102,8 @@ export default function App() {
           setMovies={setProducts}
           setError={setError}
         />
+
+        <ChatSection catalog={loaded ? products : []} />
       </main>
 
       <SiteFooter />
