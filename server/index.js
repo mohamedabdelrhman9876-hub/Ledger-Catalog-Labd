@@ -8,9 +8,16 @@ import {
 } from "./aiService.js";
 import { loadKnowledgeBase } from "./knowledge.js";
 
-const HOST = "127.0.0.1";
-const PORT = 5000;
+const HOST = "0.0.0.0";
+const PORT = Number(process.env.PORT || 5000);
+const LOCAL_BACKEND_URL = `http://127.0.0.1:${PORT}`;
 const BACKEND_SERVICE_NAME = "marquee-integration-lab-api";
+const CORS_ALLOWED_ORIGINS = new Set(
+  (process.env.CORS_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean)
+);
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_MESSAGES = 50;
@@ -193,6 +200,26 @@ function createApiApp(knowledgeBase) {
   const app = express();
 
   app.disable("x-powered-by");
+  app.use((request, response, next) => {
+    const origin = request.get("Origin");
+
+    if (origin && CORS_ALLOWED_ORIGINS.has(origin)) {
+      response.set("Access-Control-Allow-Origin", origin);
+      response.vary("Origin");
+      response.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      response.set("Access-Control-Allow-Headers", "Content-Type");
+
+      if (request.method === "OPTIONS") {
+        response.status(204).end();
+        return;
+      }
+    } else if (request.method === "OPTIONS") {
+      response.status(403).json({ error: "Origin not allowed." });
+      return;
+    }
+
+    next();
+  });
   app.use(express.json({ limit: MAX_BODY_BYTES }));
 
   app.get("/api/health", (_request, response) => {
@@ -298,10 +325,8 @@ function createApiApp(knowledgeBase) {
 }
 
 async function isExistingBackend() {
-  const baseUrl = `http://${HOST}:${PORT}`;
-
   try {
-    const healthResponse = await fetch(`${baseUrl}/api/health`, {
+    const healthResponse = await fetch(`${LOCAL_BACKEND_URL}/api/health`, {
       signal: AbortSignal.timeout(1500),
     });
     if (healthResponse.ok) {
@@ -313,7 +338,7 @@ async function isExistingBackend() {
 
     // Older instances do not expose /api/health; validate the chat route without
     // invoking Anthropic so an already-running project backend can be reused.
-    const probeResponse = await fetch(`${baseUrl}/api/chat`, {
+    const probeResponse = await fetch(`${LOCAL_BACKEND_URL}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({}),
@@ -336,7 +361,7 @@ async function startServer() {
   server.once("error", (error) => {
     if (error.code !== "EADDRINUSE") {
       console.error(
-        `Claude API backend could not listen on ${HOST}:${PORT}: ${error.message}`
+        `Claude API backend could not listen on port ${PORT}: ${error.message}`
       );
       process.exitCode = 1;
       return;
@@ -346,25 +371,25 @@ async function startServer() {
       .then((isRunning) => {
         if (isRunning) {
           console.log(
-            `Claude API backend is already running on http://${HOST}:${PORT}; reusing it.`
+            `Claude API backend is already running on ${LOCAL_BACKEND_URL}; reusing it.`
           );
           return;
         }
 
         console.error(
-          `Claude API backend could not listen on ${HOST}:${PORT}: the port is occupied by a service that could not be verified as this project's backend. The existing process was left untouched.`
+          `Claude API backend could not listen on port ${PORT}: the port is occupied by a service that could not be verified as this project's backend. The existing process was left untouched.`
         );
         process.exitCode = 1;
       })
       .catch((probeError) => {
         console.error(
-          `Claude API backend could not verify the service on ${HOST}:${PORT}: ${probeError.message}`
+          `Claude API backend could not verify the service on port ${PORT}: ${probeError.message}`
         );
         process.exitCode = 1;
       });
   });
   server.listen(PORT, HOST, () => {
-    console.log(`Claude API backend listening on http://${HOST}:${PORT}`);
+    console.log(`Claude API backend listening on port ${PORT} on ${HOST}`);
   });
 }
 
