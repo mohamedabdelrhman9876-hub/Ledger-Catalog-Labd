@@ -9,6 +9,7 @@
     "dev:all": "concurrently --kill-others-on-fail \"npm run dev:server\" \"npm run dev:web\"",
     "dev:web": "vite",
     "start:server": "node server/index.js",
+    "test:api": "node --test server/index.test.js",
     "build": "vite build",
     "preview": "vite preview"
   },

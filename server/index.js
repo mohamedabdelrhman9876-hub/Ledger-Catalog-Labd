@@ -1,5 +1,7 @@
 import "dotenv/config";
 import { createServer } from "node:http";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import express from "express";
 import {
   AIProviderNotConfiguredError,
@@ -324,6 +326,9 @@ function createApiApp(knowledgeBase) {
   return app;
 }
 
+const app = createApiApp(await loadKnowledgeBase());
+export default app;
+
 async function isExistingBackend() {
   try {
     const healthResponse = await fetch(`${LOCAL_BACKEND_URL}/api/health`, {
@@ -355,8 +360,7 @@ async function isExistingBackend() {
 }
 
 async function startServer() {
-  const knowledgeBase = await loadKnowledgeBase();
-  const server = createServer(createApiApp(knowledgeBase));
+  const server = createServer(app);
   server.requestTimeout = 30_000;
   server.once("error", (error) => {
     if (error.code !== "EADDRINUSE") {
@@ -393,7 +397,13 @@ async function startServer() {
   });
 }
 
-startServer().catch((error) => {
-  console.error("Chat backend could not start:", error);
-  process.exitCode = 1;
-});
+const isDirectExecution =
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+
+if (isDirectExecution) {
+  startServer().catch((error) => {
+    console.error("Chat backend could not start:", error);
+    process.exitCode = 1;
+  });
+}
