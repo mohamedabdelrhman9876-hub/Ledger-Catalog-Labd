@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { requestAssistantResponse } from "../services/aiService";
+import { askClaudeChat } from "../services/aiService";
 import { ChatInput } from "./ChatInput";
 import { ChatMessages } from "./ChatMessages";
 
@@ -7,15 +7,21 @@ const WELCOME_MESSAGE = {
   id: "welcome",
   role: "assistant",
   content:
-    "Welcome to Ask AI. Type a question below to get started. Responses will be available once the teacher's API is connected.",
+    "Hi, I'm Claude. Ask me a question about the movie and TV show catalog or anything else I can help with.",
 };
 
 function prepareCatalogContext(catalog) {
   if (!Array.isArray(catalog)) return [];
 
-  return catalog.map(
-    ({ id, title, year, genres, rating, summary, runtime, status, language }) => ({
+  const prioritizedCatalog = [
+    ...catalog.filter((item) => item.userAdded),
+    ...catalog.filter((item) => !item.userAdded),
+  ].slice(0, 100);
+
+  return prioritizedCatalog.map(
+    ({ id, type, title, year, genres, rating, summary, runtime, status, language }) => ({
       id,
+      type: type || "show",
       title,
       year,
       genres,
@@ -35,17 +41,21 @@ export function ChatSection({ catalog }) {
   const [isOpen, setIsOpen] = useState(false);
   const requestIdRef = useRef(0);
   const messageIdRef = useRef(0);
+  const isSendingRef = useRef(false);
 
   async function sendMessage(content) {
-    if (isLoading) return;
+    const messageContent = content.trim();
 
+    if (!messageContent || isSendingRef.current) return;
+
+    isSendingRef.current = true;
     requestIdRef.current += 1;
     const requestId = requestIdRef.current;
     messageIdRef.current += 1;
     const userMessage = {
       id: `user-${messageIdRef.current}`,
       role: "user",
-      content,
+      content: messageContent,
     };
     const conversation = [
       ...messages
@@ -54,7 +64,7 @@ export function ChatSection({ catalog }) {
           role,
           content: messageContent,
         })),
-      { role: "user", content },
+      { role: "user", content: messageContent },
     ];
 
     setMessages((current) => [...current, userMessage]);
@@ -62,9 +72,9 @@ export function ChatSection({ catalog }) {
     setIsLoading(true);
 
     try {
-      const response = await requestAssistantResponse({
-        messages: conversation,
-        catalog: prepareCatalogContext(catalog),
+      const response = await askClaudeChat({
+        messagesHistory: conversation,
+        catalogData: prepareCatalogContext(catalog),
       });
 
       if (requestId !== requestIdRef.current) return;
@@ -80,6 +90,7 @@ export function ChatSection({ catalog }) {
       ]);
     } catch (requestError) {
       if (requestId === requestIdRef.current) {
+        isSendingRef.current = false;
         setError(
           requestError instanceof Error
             ? requestError.message
@@ -88,6 +99,7 @@ export function ChatSection({ catalog }) {
       }
     } finally {
       if (requestId === requestIdRef.current) {
+        isSendingRef.current = false;
         setIsLoading(false);
       }
     }
@@ -95,6 +107,7 @@ export function ChatSection({ catalog }) {
 
   function clearChat() {
     requestIdRef.current += 1;
+    isSendingRef.current = false;
     setMessages([WELCOME_MESSAGE]);
     setError("");
     setIsLoading(false);

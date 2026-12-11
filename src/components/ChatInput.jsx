@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function ChatInput({ onSend, isLoading }) {
   const [draft, setDraft] = useState("");
+  const textareaRef = useRef(null);
+
+  useEffect(() => {
+    if (!isLoading) textareaRef.current?.focus();
+  }, [isLoading]);
 
   function submitMessage(event) {
     event.preventDefault();
@@ -11,6 +16,18 @@ export function ChatInput({ onSend, isLoading }) {
 
     onSend(message);
     setDraft("");
+    textareaRef.current?.focus();
+  }
+
+  function handleKeyDown(event) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
   }
 
   return (
@@ -19,9 +36,11 @@ export function ChatInput({ onSend, isLoading }) {
         Your message
       </label>
       <textarea
+        ref={textareaRef}
         id="chat-message"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={handleKeyDown}
         placeholder="Type your question..."
         rows={2}
         disabled={isLoading}
@@ -34,7 +53,7 @@ export function ChatInput({ onSend, isLoading }) {
         Send
       </button>
       <p className="chat-input-hint">
-        AI replies will be available after the teacher's API is connected.
+        Ask Claude about the catalog or another topic.
       </p>
     </form>
   );

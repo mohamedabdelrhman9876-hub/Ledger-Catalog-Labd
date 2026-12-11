@@ -3,7 +3,7 @@ export function TableHead() {
     <thead>
       <tr>
         <th>Poster</th>
-        <th>Show</th>
+        <th>Title</th>
         <th>Year</th>
         <th>Genres</th>
         <th>Rating</th>

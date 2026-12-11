@@ -2,7 +2,9 @@ import { Poster } from "./Poster";
 
 export function MovieRow({ movie, onEdit, onOpen }) {
   const genres = movie.genres.join(", ");
-  const preview = movie.summary.length > 140 ? `${movie.summary.slice(0, 140)}…` : movie.summary;
+  const summary = movie.summary || "No description provided.";
+  const preview = summary.length > 140 ? `${summary.slice(0, 140)}…` : summary;
+  const contentType = movie.type === "movie" ? "Movie" : "TV show";
 
   return (
     <tr>
@@ -13,7 +15,7 @@ export function MovieRow({ movie, onEdit, onOpen }) {
         <button type="button" className="title-button" onClick={() => onOpen(movie)}>
           {movie.title}
         </button>
-        <p className="summary">{preview}</p>
+        <p className="summary">{contentType} · {preview}</p>
       </td>
       <td className="year">{movie.year}</td>
       <td>{genres || "—"}</td>

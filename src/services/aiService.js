@@ -1,18 +1,10 @@
-export async function requestAssistantResponse({ messages, catalog }) {
-  if (!Array.isArray(messages) || messages.length === 0) {
-    throw new Error("A conversation message is required.");
-  }
-
-  if (!Array.isArray(catalog)) {
-    throw new Error("The current show catalog is not available.");
-  }
-
-  const response = await fetch("/api/chat", {
+async function postForText(path, body) {
+  const response = await fetch(path, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ messages, catalog }),
+    body: JSON.stringify(body),
   });
 
   let payload;
@@ -20,20 +12,44 @@ export async function requestAssistantResponse({ messages, catalog }) {
   try {
     payload = await response.json();
   } catch {
-    throw new Error("The chat server returned an invalid response.");
+    throw new Error(
+      response.ok
+        ? "The AI server returned an invalid response."
+        : `The AI backend returned an unexpected response (HTTP ${response.status}).`
+    );
   }
 
   if (!response.ok) {
     throw new Error(
       typeof payload?.error === "string"
         ? payload.error
-        : `Chat request failed with status ${response.status}.`
+        : `AI request failed with status ${response.status}.`
     );
   }
 
-  if (typeof payload?.reply !== "string" || !payload.reply.trim()) {
-    throw new Error("The chat server response did not contain a reply.");
+  if (typeof payload?.text !== "string" || !payload.text.trim()) {
+    throw new Error("The AI server response did not contain text.");
   }
 
-  return payload.reply;
+  return payload.text;
+}
+
+export async function askClaudeChat({ messagesHistory, catalogData }) {
+  if (!Array.isArray(messagesHistory) || messagesHistory.length === 0) {
+    throw new Error("A conversation message is required.");
+  }
+
+  if (!Array.isArray(catalogData)) {
+    throw new Error("The current show catalog is not available.");
+  }
+
+  return postForText("/api/chat", { messagesHistory, catalogData });
+}
+
+export async function askClaudeAboutShow({ show, userQuestion }) {
+  if (!show || typeof show !== "object" || Array.isArray(show)) {
+    throw new Error("A catalog item is required.");
+  }
+
+  return postForText("/api/show-info", { show, userQuestion });
 }

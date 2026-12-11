@@ -22,7 +22,7 @@ body {
     var(--paper);
 }
 
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, .brand {
   font-family: "Fraunces", Georgia, serif;
@@ -168,6 +168,40 @@ td.rating { font-weight: 700; }
 .detail .poster { width: 200px; height: 296px; border-radius: 12px; }
 .detail h2 { font-size: 40px; line-height: 1; }
 .full-summary { max-width: 68ch; line-height: 1.6; }
+.detail-ai {
+  display: grid;
+  gap: 10px;
+  max-width: 600px;
+  margin: 18px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.detail-ai h3 { margin: 0; font-size: 16px; }
+.detail-ai form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.detail-ai label { grid-column: 1 / -1; }
+.detail-ai input { width: 100%; min-width: 0; }
+.detail-ai button { white-space: nowrap; }
+.detail-ai-response {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.detail-ai-response p { margin: 0; white-space: pre-wrap; }
+.detail-ai-response p + p { margin-top: 8px; }
+.detail-ai-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff1ee;
+  color: #7a241c;
+}
 
 .chip, .step, .text-button, .primary, .panel button, .dialog button {
   border: 0;
@@ -200,10 +234,45 @@ input {
   border-radius: 12px;
   background: #fff;
 }
+select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+textarea {
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  resize: vertical;
+}
 input:focus {
   outline: 2px solid rgba(27, 94, 69, 0.35);
   border-color: var(--green);
 }
+select:focus, textarea:focus {
+  outline: 2px solid rgba(27, 94, 69, 0.35);
+  border-color: var(--green);
+}
+.field-help {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.field-error {
+  color: #7a241c;
+  font-size: 12px;
+  font-weight: 500;
+}
+.form-feedback {
+  margin: 0;
+  font-size: 13px;
+}
+.form-feedback.error { color: #7a241c; }
+.form-feedback.success { color: var(--green); }
 
 .pager { margin-top: 16px; }
 .pager .step { min-width: 36px; }
@@ -466,4 +535,6 @@ input:focus {
   .chat-window .chat-messages { margin: 10px; padding: 12px; }
   .chat-compose { padding: 0 10px 10px; }
   .chat-toggle { min-width: 92px; height: 52px; }
+  .detail-ai form { grid-template-columns: 1fr; }
+  .detail-ai button { width: 100%; }
 }

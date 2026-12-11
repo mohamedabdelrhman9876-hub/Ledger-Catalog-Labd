@@ -17,7 +17,7 @@ import { usePaging } from "./state/usePaging";
 import { useSort } from "./state/useSort";
 
 export default function App() {
-  const { products, setProducts, error, setError } = useCatalog();
+  const { products, setProducts, error, setError, addCatalogItem } = useCatalog();
   const { sorted, key, choose } = useSort(products);
 
   const [editing, setEditing] = useState(null);
@@ -31,6 +31,15 @@ export default function App() {
   const { page, setPage, pageCount, rows } = usePaging(filtered);
 
   const loaded = Array.isArray(products);
+
+  function handleAddCatalogItem(item) {
+    const result = addCatalogItem(item);
+    if (result.ok) {
+      setSelectedGenre(null);
+      setPage(1);
+    }
+    return result;
+  }
 
   return (
     <AppShell>
@@ -98,10 +107,7 @@ export default function App() {
           />
         </section>
 
-        <MovieForm
-          setMovies={setProducts}
-          setError={setError}
-        />
+        <MovieForm onAdd={handleAddCatalogItem} />
 
         <ChatSection catalog={loaded ? products : []} />
       </main>

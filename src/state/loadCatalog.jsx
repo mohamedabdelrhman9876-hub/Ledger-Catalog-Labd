@@ -13,6 +13,7 @@
 
   return shows.slice(0, 100).map((show) => ({
     id: show.id,
+    type: "show",
     title: show.name,
     year: show.premiered ? show.premiered.slice(0, 4) : "Unknown",
     genres: show.genres || [],

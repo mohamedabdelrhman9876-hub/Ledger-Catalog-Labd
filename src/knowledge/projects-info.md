@@ -1,51 +1,36 @@
-# My Projects
+# Project Knowledge
 
-## Project 1: Marquee Integration Lab
+## Marquee Integration Lab
 
-**Technologies:**
+**Creator:** Mohamed Abdelrhman
 
-- React
-- JavaScript
-- CSS
-- Vite
-- TVMaze API
+### Architecture
 
-**Description:**
+- Frontend: React, JavaScript, CSS, and Vite.
+- Backend: Node.js and Express in the same project.
+- Frontend-to-backend requests: `POST /api/chat` and `POST /api/show-info`.
+- AI integration: the backend uses the Anthropic SDK to call the Anthropic Claude API. API credentials are loaded from server-side environment variables and are not sent to the browser.
+- Catalog source: the React app requests TV show data from the TVMaze API. TVMaze provides catalog data; Anthropic Claude provides AI-generated responses. These are separate APIs.
 
-A TV show catalog application that retrieves show information from the TVMaze API.
+### Implemented Features
 
-**Planned Features:**
+- Loads the first page of TVMaze shows and maps up to 100 records into the catalog.
+- Shows a static sample preview while live data is unavailable.
+- Displays 10 catalog rows per page.
+- Displays genre counts and filters the catalog by genre.
+- Opens movie and TV show details with poster, metadata, and summary.
+- Provides a chat that sends conversation history and the current catalog snapshot to the local backend.
+- Provides show-specific Claude questions and a general overview when the question is left blank.
+- Adds movies or TV shows with validated metadata and persists user-added catalog items in browser localStorage.
+- Claude can make catalog-based suggestions using the supplied snapshot; this is conversational behavior, not a separate recommendation engine.
 
-- Display up to 100 TV shows.
-- Sort shows by name and rating.
-- Display 10 shows per page.
-- Show genre statistics and filter by genre.
-- Open a show to view its full details.
-- Add new shows.
-- Edit existing shows.
+### Incomplete Features
 
-## Project 2: Todo App
+- Name and rating sort controls are visible, but the current sorting hook does not sort the catalog.
+- The edit-show form is visible, but its submit handler does not update catalog data.
 
-**Technologies:**
+Do not describe incomplete features as working.
 
-- React
-- JavaScript
-- CSS
-- Vite
-- Local Storage
+### Separate Project Note
 
-**Description:**
-
-A task management application that allows users to manage their daily tasks.
-
-**Features:**
-
-- Add tasks.
-- Edit tasks.
-- Mark tasks as completed.
-- Delete tasks.
-- Save tasks using browser Local Storage.
-
-## More Projects
-
-More projects will be added in the future.
+A Todo App was listed in earlier profile notes, but its source is not part of this repository. Do not describe it as a Marquee feature or claim its implementation has been verified here.

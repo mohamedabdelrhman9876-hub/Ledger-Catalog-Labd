@@ -4,17 +4,23 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run dev:all",
     "dev:server": "node server/index.js",
+    "dev:all": "concurrently --kill-others-on-fail \"npm run dev:server\" \"npm run dev:web\"",
+    "dev:web": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^10.1.0",
     "vite": "^6.0.11"
   },
   "allowScripts": {
